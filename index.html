@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cờ Vua - Đấu Trường Vương Giả</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ===============================================
+           BIẾN MÀU SẮC & BIẾN CẤU HÌNH CSS
+           Sử dụng tông màu hoàng gia: Vàng đồng, Nâu sẫm, Đỏ rượu
+           =============================================== */
+        :root {
+            --color-bg-dark: #120c08;
+            --color-bg-mid: #2a1e14;
+            --color-gold: #d4af37;
+            --color-gold-light: #f4e5a1;
+            --color-gold-dark: #8a6d24;
+            --color-cream: #f0e6d2;
+            --color-board-light: #e8d8b0;
+            --color-board-dark: #8b5a2b;
+            --color-text: #dcdcdc;
+            --color-text-muted: #a89f8c;
+            --color-accent: #8a2a1b; /* Đỏ rượu vang */
+            --font-title: 'Cinzel', serif;
+            --font-body: 'EB Garamond', serif;
+            --shadow-deep: 0 10px 30px rgba(0, 0, 0, 0.8);
+            --shadow-gold: 0 0 15px rgba(212, 175, 55, 0.4);
+            --transition-magic: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        /* ===============================================
+           RESET CSS & CẤU HÌNH CƠ BẢN
+           =============================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--color-bg-dark);
+            color: var(--color-text);
+            font-family: var(--font-body);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Nền texture cổ điển */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 50% 0%, #3b2a1a 0%, transparent 60%),
+                radial-gradient(circle at 80% 80%, #1a120c 0%, transparent 50%),
+                url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjMTIwYzA4Ii8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMxNTEwMGIiLz4KPC9zdmc+');
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* ===============================================
+           HIỆU ỨNG LỚP PARTICLE NỀN
+           =============================================== */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            top: 0;
+            left: 0;
+        }
+
+        /* ===============================================
+           TIÊU ĐỀ TRANG (HEADER)
+           =============================================== */
+        header {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 50px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Đường viền hoàng gia trang trí */
+        .ornament-border {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 2px solid var(--color-gold-dark);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .ornament-border::before, .ornament-border::after {
+            content: '❖';
+            position: absolute;
+            color: var(--color-gold);
+            font-size: 24px;
+            background: var(--color-bg-dark);
+            padding: 0 10px;
+        }
+
+        .ornament-border::before { top: -15px; left: 50%; transform: translateX(-50%); }
+        .ornament-border::after { bottom: -15px; left: 50%; transform: translateX(-50%); }
+
+        header h1 {
+            font-family: var(--font-title);
+            font-size: clamp(3rem, 10vw, 7rem);
+            font-weight: 900;
+            color: transparent;
+            background: linear-gradient(to bottom, var(--color-gold-light), var(--color-gold), var(--color-gold-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+            margin-bottom: 20px;
+            letter-spacing: 0.1em;
+            animation: fadeInDown 1.5s ease-out;
+            position: relative;
+        }
+
+        header h1::after {
+            content: '';
+            display: block;
+            width: 60%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--color-gold), transparent);
+            margin: 20px auto 0;
+        }
+
+        header .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: var(--color-cream);
+            font-style: italic;
+            max-width: 800px;
+            margin: 0 auto 40px;
+            animation: fadeInUp 1.5s ease-out 0.3s backwards;
+        }
+
+        /* ===============================================
+           CÁC THẺ CHỨC NĂNG (CARDS)
+           =============================================== */
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: linear-gradient(145deg, rgba(42, 30, 20, 0.9), rgba(26, 18, 12, 0.95));
+            border: 1px solid var(--color-gold-dark);
+            border-radius: 4px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--color-text);
+            position: relative;
+            transition: var(--transition-magic);
+            box-shadow: var(--shadow-deep);
+            backdrop-filter: blur(5px);
+            overflow: hidden;
+            animation: fadeInUp 1.5s ease-out 0.6s backwards;
+        }
+
+        /* Hiệu ứng sáng chói khi hover */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--color-gold);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.9), 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            color: var(--color-gold);
+            margin-bottom: 25px;
+            display: inline-block;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .card:hover .card-icon {
+            transform: scale(1.2) rotate(5deg);
+            text-shadow: var(--shadow-gold);
+        }
+
+        .card-title {
+            font-family: var(--font-title);
+            font-size: 1.8rem;
+            color: var(--color-gold-light);
+            margin-bottom: 15px;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 15px;
+        }
+
+        .card-description {
+            font-size: 1.1rem;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+        }
+
+        .card-link {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 10px 25px;
+            background: transparent;
+            border: 1px solid var(--color-gold);
+            color: var(--color-gold-light);
+            font-family: var(--font-title);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.9rem;
+            transition: var(--transition-magic);
+        }
+
+        .card-link:hover {
+            background: var(--color-gold);
+            color: var(--color-bg-dark);
+            box-shadow: 0 0 15px var(--color-gold-dark);
+        }
+
+        /* ===============================================
+           PHẦN LUẬT CHƠI (RULES SECTION)
+           =============================================== */
+        .rules-section {
+            max-width: 1100px;
+            margin: 100px auto;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: var(--font-title);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            color: var(--color-gold-light);
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .section-title::after {
+            content: '❖';
+            display: block;
+            font-size: 1.5rem;
+            color: var(--color-gold);
+            margin-top: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--color-gold), transparent);
+        }
+
+        .rules-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .rule-card {
+            background: rgba(26, 18, 12, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 4px;
+            padding: 30px;
+            transition: var(--transition-magic);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rule-card:hover {
+            background: rgba(42, 30, 20, 0.8);
+            border-color: var(--color-gold);
+            transform: translateY(-5px);
+        }
+
+        .rule-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--color-gold);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.4s ease;
+        }
+
+        .rule-card:hover::after {
+            transform: scaleY(1);
+        }
+
+        .rule-card h3 {
+            font-family: var(--font-title);
+            color: var(--color-gold-light);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rule-card p, .rule-card ul {
+            color: var(--color-text-muted);
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .rule-card ul {
+            list-style-type: none;
+            margin-left: 0;
+        }
+
+        .rule-card li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .rule-card li::before {
+            content: '➤';
+            position: absolute;
+            left: 0;
+            color: var(--color-gold);
+            font-size: 0.8rem;
+        }
+
+        .rule-card strong {
+            color: var(--color-cream);
+            font-weight: 600;
+        }
+
+        /* ===============================================
+           PHẦN BÀN CỜ MINH HỌA TƯƠNG TÁC
+           =============================================== */
+        .chess-demo-container {
+            margin: 80px auto;
+            max-width: 600px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid var(--color-gold-dark);
+            border-radius: 8px;
+            box-shadow: var(--shadow-deep);
+        }
+
+        .chess-demo-title {
+            text-align: center;
+            font-family: var(--font-title);
+            color: var(--color-gold);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            border: 8px solid var(--color-bg-mid);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 30px rgba(212, 175, 55, 0.2);
+        }
+
+        .square {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.5rem, 5vw, 3rem);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .square.light { background-color: var(--color-board-light); color: #333; }
+        .square.dark { background-color: var(--color-board-dark); color: #111; }
+        
+        .square.highlight {
+            box-shadow: inset 0 0 0 4px var(--color-gold);
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        .square.selected {
+            box-shadow: inset 0 0 0 4px var(--color-accent);
+            background: rgba(138, 42, 27, 0.4);
+        }
+
+        /* ===============================================
+           MODAL (HỘP THOẠI LUẬT CHI TIẾT)
+           =============================================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #2a1e14, #1a120c);
+            border: 2px solid var(--color-gold);
+            border-radius: 8px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.2);
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: 1px solid var(--color-gold-dark);
+            color: var(--color-gold);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition-magic);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--color-accent);
+            color: #fff;
+            transform: rotate(90deg);
+        }
+
+        .modal-title {
+            font-family: var(--font-title);
+            font-size: 2rem;
+            color: var(--color-gold-light);
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 15px;
+        }
+
+        .modal-body {
+            color: var(--color-text);
+            line-height: 1.8;
+        }
+
+        .modal-body h4 {
+            color: var(--color-gold);
+            font-family: var(--font-title);
+            margin: 20px 0 10px;
+            font-size: 1.2rem;
+        }
+
+        .modal-body p {
+            margin-bottom: 15px;
+            color: var(--color-text-muted);
+        }
+
+        /* ===============================================
+           FOOTER
+           =============================================== */
+        footer {
+            background: linear-gradient(to bottom, transparent, #0a0604);
+            padding: 50px 20px 30px;
+            text-align: center;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            margin-top: 100px;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        footer h3 {
+            font-family: var(--font-title);
+            color: var(--color-gold);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        footer p {
+            color: var(--color-text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .footer-decoration {
+            font-size: 2rem;
+            color: var(--color-gold);
+            margin: 20px 0;
+            opacity: 0.5;
+        }
+
+        /* ===============================================
+           ANIMATIONS (HIỆU ỨNG CHUYỂN ĐỘNG)
+           =============================================== */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+        }
+
+        @keyframes shine {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .shine-text {
+            background: linear-gradient(90deg, var(--color-gold) 0%, var(--color-gold-light) 50%, var(--color-gold) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===============================================
+           RESPONSIVE DESIGN
+           =============================================== */
+        @media (max-width: 768px) {
+            header { padding: 30px 15px; }
+            .cards-container { flex-direction: column; align-items: center; padding: 20px; }
+            .rules-container { grid-template-columns: 1fr; }
+            .chess-demo-container { margin: 40px 10px; }
+            .modal-content { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+
+    <header>
+        <div class="ornament-border"></div>
+        <h1 class="shine-text">CỜ VUA</h1>
+        <p class="subtitle">Nơi tư duy thăng hoa, danh vọng được định đoạt. Hãy bước vào đấu trường vương giả, thể hiện tài năng kiến tạo của bạn trên bàn cờ 64 ô.</p>
+        
+        <div class="cards-container">
+            <a href="1vs1.html" class="card">
+                <div class="card-icon">♚ vs ♔</div>
+                <h2 class="card-title">Quyết Chiến 1 vs 1</h2>
+                <p class="card-description">Đối đầu trực diện với đối thủ trong trận đấu cân não. Chỉ kẻ tư duy sâu sắc nhất mới có thể vươn lên chiến thắng.</p>
+                <div class="card-link">Bước Vào Đấu Trường</div>
+            </a>
+
+            <a href="sua.html" class="card">
+                <div class="card-icon">⚙️</div>
+                <h2 class="card-title">Cải Tạo Bàn Cờ</h2>
+                <p class="card-description">Sáng tạo thế cờ, tùy chỉnh vị trí quân bài, sinh mã FEN để phân tích chiến thuật và thử thách bản thân.</p>
+                <div class="card-link">Trở Về Kiến Tạo Sư</div>
+            </a>
+        </div>
+    </header>
+
+    <section class="rules-section reveal">
+        <h2 class="section-title">Đại Pháp Binh Thư</h2>
+        <p style="text-align: center; max-width: 800px; margin: 0 auto 60px; color: var(--color-text-muted); font-size: 1.2rem; font-style: italic;">
+            Cờ Vua là nghệ thuật của tư duy, nơi 64 ô vuông trở thành chiến trường của những bộ óc vĩ đại. Hãy lắng nghe lời giáo huấn từ các bậc thầy xưa để nắm trọn bí kíp.
+        </p>
+
+        <div class="rules-container">
+            <!-- Quân Tốt -->
+            <div class="rule-card">
+                <h3>♟️ Binh Lính (Tốt - Pawn)</h3>
+                <p><strong>Vai trò:</strong> Là lực lượng đông đảo nhất, tạo thành bức tường phòng ngự đầu tiên. Tuy chậm chạp nhưng có sức mạnh tập thể.</p>
+                <ul>
+                    <li>Mỗi nước đi tiến 1 ô về phía trước.</li>
+                    <li>Nước đầu tiên có quyền tiến 2 ô.</li>
+                    <li>Đánh chéo 1 ô về phía trước.</li>
+                    <li>Không thể lùi.</li>
+                    <li><strong>Phong cấp:</strong> Khi đi đến hàng cuối cùng, Tốt hóa thân thành Hậu, Xe, Tượng hoặc Mã.</li>
+                </ul>
+            </div>
+
+            <!-- Quân Mã -->
+            <div class="rule-card">
+                <h3>♘ Kỵ Sĩ (Mã - Knight)</h3>
+                <p><strong>Vai trò:</strong> Lực lượng cơ động, có khả năng nhảy qua đầu quân địch, tấn công bất ngờ.</p>
+                <ul>
+                    <li>Đi theo hình chữ L: 2 ô ngang/dọc rồi 1 ô vuông góc.</li>
+                    <li>Là quân duy nhất có thể nhảy qua các quân khác.</li>
+                    <li>Tấn công theo cách đi của nó.</li>
+                    <li>Mã ở cạnh bàn cờ giảm sức mạnh.</li>
+                </ul>
+            </div>
+
+            <!-- Quân Tượng -->
+            <div class="rule-card">
+                <h3>♗ Pháp Sư (Tượng - Bishop)</h3>
+                <p><strong>Vai trò:</strong> Linh hoạt trên đường chéo, bảo vệ trung tâm và hỗ trợ tấn công.</p>
+                <ul>
+                    <li>Đi tùy ý số ô theo đường chéo.</li>
+                    <li>Không thể nhảy qua quân khác.</li>
+                    <li>Luôn đứng trên một màu ô (Trắng hoặc Đen).</li>
+                    <li>Phát huy sức mạnh tối đa khi mở đường chéo dài.</li>
+                </ul>
+            </div>
+
+            <!-- Quân Xe -->
+            <div class="rule-card">
+                <h3>♖ Thành Trì (Xe - Rook)</h3>
+                <p><strong>Vai trò:</strong> Lực lượng phòng ngự kiên cố, kiểm soát các cột và hàng ngang.</p>
+                <ul>
+                    <li>Đi tùy ý số ô theo chiều ngang hoặc dọc.</li>
+                    <li>Không thể nhảy qua quân khác.</li>
+                    <li>Phát huy sức mạnh ở các cột mở.</li>
+                    <li>Thường được dùng để bảo vệ Vua trong nước Nhập Thành.</li>
+                </ul>
+            </div>
+
+            <!-- Quân Hậu -->
+            <div class="rule-card">
+                <h3>♕ Hoàng Hậu (Hậu - Queen)</h3>
+                <p><strong>Vai trò:</strong> Quân cờ mạnh nhất, kết hợp sức mạnh của Xe và Tượng, linh hoạt toàn diện.</p>
+                <ul>
+                    <li>Đi tùy ý số ô theo hướng ngang, dọc, hoặc chéo.</li>
+                    <li>Không thể nhảy qua quân khác.</li>
+                    <li>Sức mạnh được tối ưu hóa khi ở trung tâm hoặc các vị trí mở.</li>
+                    <li>Mất Hậu là tổn thất lớn, cần bảo vệ cẩn thận.</li>
+                </ul>
+            </div>
+
+            <!-- Quân Vua -->
+            <div class="rule-card">
+                <h3>♔ Đức Vua (Vua - King)</h3>
+                <p><strong>Vai trò:</strong> Linh hồn của ván cờ, cần được bảo vệ tuyệt đối. Mất Vua là thua cuộc.</p>
+                <ul>
+                    <li>Đi 1 ô tùy ý theo mọi hướng (ngang, dọc, chéo).</li>
+                    <li>Không thể đi vào ô bị kiểm soát bởi quân địch.</li>
+                    <li>Thực hiện Nhập Thành cùng Xe để bảo vệ.</li>
+                    <li>Vua là mục tiêu chính của mọi chiến thuật.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phần Bàn Cờ Tương Tác -->
+    <section class="chess-demo-container reveal">
+        <h3 class="chess-demo-title">Bàn Cờ Chiến Binh</h3>
+        <div class="chessboard" id="chessDemo">
+            <!-- JS sẽ tạo các ô bàn cờ ở đây -->
+        </div>
+        <p style="text-align: center; margin-top: 20px; color: var(--color-text-muted); font-size: 0.9rem;">
+            <em>Click vào quân cờ để xem nước đi của nó</em>
+        </p>
+    </section>
+
+    <!-- Phần Tình Huống Đặc Biệt -->
+    <section class="rules-section reveal">
+        <h2 class="section-title">Bí Pháp Chiến Thuật</h2>
+        <div class="rules-container">
+            <div class="rule-card">
+                <h3>🏰 Nhập Thành (Castling)</h3>
+                <p>Một nước đi phòng thủ đặc biệt, di chuyển Vua 2 ô về phía Xe, Xe sau đó nhảy qua Vua. Chỉ dùng 1 lượt.</p>
+                <p><strong>Điều kiện:</strong></p>
+                <ul>
+                    <li>Vua và Xe chưa di chuyển.</li>
+                    <li>Không có quân cản giữa Vua và Xe.</li>
+                    <li>Vua không bị chiếu trước và sau khi nhập thành.</li>
+                    <li>Vua không đi qua ô bị kiểm soát.</li>
+                </ul>
+            </div>
+
+            <div class="rule-card">
+                <h3>🚶‍♂️ Bắt Tốt Qua Đường (En Passant)</h3>
+                <p>Một luật đặc biệt khi Tốt đối phương tiến 2 ô và lọt vào cạnh Tốt của mình. Bạn có quyền bắt nó như thể nó chỉ đi 1 ô.</p>
+                <p><strong>Điều kiện:</strong></p>
+                <ul>
+                    <li>Tốt của bạn phải ở hàng thứ 5 (với Trắng) hoặc hàng 4 (với Đen).</li>
+                    <li>Tốt đối phương vừa đi 2 ô trong nước đi trước đó.</li>
+                    <li>Phải thực hiện ngay ở nước đi tiếp theo, nếu không sẽ mất quyền.</li>
+                </ul>
+            </div>
+
+            <div class="rule-card">
+                <h3>👑 Phong Cấp (Promotion)</h3>
+                <p>Khi Tốt của bạn đi đến hàng cuối cùng của bàn cờ (hàng 8 với Trắng, hàng 1 với Đen), nó có quyền hóa thân.</p>
+                <p><strong>Quy tắc:</strong></p>
+                <ul>
+                    <li>Chuyển thành Hậu, Xe, Tượng hoặc Mã.</li>
+                    <li>Không thể chọn Vua.</li>
+                    <li>Thường chọn Hậu vì sức mạnh tối đa.</li>
+                    <li>Ngay lập tức có các nước đi của quân mới.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phần Kết Thức Trận Đấu -->
+    <section class="rules-section reveal">
+        <h2 class="section-title">Kết Thúc Trận Chiến</h2>
+        <div class="rules-container">
+            <div class="rule-card" onclick="openModal('modal-checkmate')" style="cursor: pointer;">
+                <h3>⚔️ Chiếu Bất (Checkmate)</h3>
+                <p>Khi Vua bị tấn công và không còn đường thoát: không thể chạy, không thể chặn, không thể ăn quân tấn công. Trận đấu kết thúc, kẻ bị chiếu hết thua cuộc.</p>
+                <p style="color: var(--color-gold); margin-top: 10px; font-size: 0.9rem;">[ Nhấp để xem chi tiết ]</p>
+            </div>
+
+            <div class="rule-card" onclick="openModal('modal-stalemate')" style="cursor: pointer;">
+                <h3>🏳️ Hết Nước Đi (Stalemate)</h3>
+                <p>Khi người chơi không có bất kỳ nước đi hợp lệ nào, nhưng Vua không bị chiếu. Trận đấu kết thúc với kết quả Hòa cờ.</p>
+                <p style="color: var(--color-gold); margin-top: 10px; font-size: 0.9rem;">[ Nhấp để xem chi tiết ]</p>
+            </div>
+
+            <div class="rule-card" onclick="openModal('modal-draw')" style="cursor: pointer;">
+                <h3>🤝 Hòa Cờ (Draw)</h3>
+                <p>Có nhiều trường hợp dẫn đến kết quả không người thắng kẻ thua, bao gồm thỏa thuận, lặp lại thế cờ, hoặc luật 50 nước.</p>
+                <p style="color: var(--color-gold); margin-top: 10px; font-size: 0.9rem;">[ Nhấp để xem chi tiết ]</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal Chi Tiết -->
+    <div class="modal-overlay" id="modal-checkmate">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modal-checkmate')">×</button>
+            <h2 class="modal-title">⚔️ Chiếu Bất (Checkmate)</h2>
+            <div class="modal-body">
+                <h4>Định nghĩa</h4>
+                <p>Chiếu hết (Checkmate) xảy ra khi:</p>
+                <ol style="margin-left: 20px; color: var(--color-text-muted);">
+                    <li>Vua đang bị tấn công (bị chiếu).</li>
+                    <li>Không có nước đi nào để thoát khỏi tình trạng này (dời Vua, chặn đường, hoặc ăn quân tấn công).</li>
+                </ol>
+                <h4>Ví dụ</h4>
+                <p>Vua Trắng ở góc h1, Hậu Đen ở f2, Xe Đen ở a1. Vua Trắng bị Hậu Đen chiếu từ f2, nhưng Xe Đen ở a1 chặn đường chạy của Vua Trắng. Vua Trắng không thể ăn Hậu Đen vì nó được bảo vệ bởi Xe Đen. Đây là Chiếu hết.</p>
+                <h4>Cách nhận biết</h4>
+                <p>Nước đi cuối cùng thường đi kèm ký hiệu "#" (vd: Qh4#). Ván cờ kết thúc ngay lập tức, không cần ăn Vua.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-stalemate">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modal-stalemate')">×</button>
+            <h2 class="modal-title">🏳️ Hết Nước Đi (Stalemate)</h2>
+            <div class="modal-body">
+                <h4>Định nghĩa</h4>
+                <p>Hết nước đi (Stalemate) xảy ra khi:</p>
+                <ol style="margin-left: 20px; color: var(--color-text-muted);">
+                    <li>Người chơi không có nước đi hợp lệ nào.</li>
+                    <li>Vua không bị chiếu.</li>
+                </ol>
+                <p>Trong trường hợp này, ván cờ kết thúc và kết quả là Hòa cờ.</p>
+                <h4>Ví dụ</h4>
+                <p>Vua Trắng ở a1. Hậu Đen ở c2. Vua Trắng không bị chiếu vì Hậu Đen không tấn công a1, nhưng Vua Trắng cũng không thể đi đến b1, b2, a2 vì đều bị Hậu Đen kiểm soát. Đây là Hết nước đi.</p>
+                <h4>Cách tránh</h4>
+                <p>Khi có lợi thế áp đảo, cần cẩn thận không để đối thủ hết nước đi. Cần để Vua có đường chạy trước khi chiếu hết.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-draw">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('modal-draw')">×</button>
+            <h2 class="modal-title">🤝 Hòa Cờ (Draw)</h2>
+            <div class="modal-body">
+                <h4>Các trường hợp hòa cờ</h4>
+                <p>Ngoài Hết nước đi, cờ vua còn có các trường hợp hòa cờ sau:</p>
+                <ul style="margin-left: 20px; color: var(--color-text-muted); margin-bottom: 20px;">
+                    <li><strong>Thỏa thuận:</strong> Một bên đề xuất hòa và bên kia đồng ý.</li>
+                    <li><strong>Lặp lại thế cờ:</strong> Cùng một thế cờ lặp lại 3 lần (không nhất thiết liên tiếp).</li>
+                    <li><strong>Luật 50 nước:</strong> 50 nước đi liên tiếp không có quân nào bị ăn và không có Tốt nào đi.</li>
+                    <li><strong>Thiếu vật chất:</strong> Trên bàn cờ không còn đủ quân để chiếu hết (VD: Vua vs Vua, Vua+Tượng vs Vua, Vua+Mã vs Vua).</li>
+                </ul>
+                <h4>Ký hiệu</h4>
+                <p>Ký hiệu hòa cờ trên biên bản là 1/2 - 1/2 (mỗi bên 0.5 điểm).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-decoration">❖ ❖ ❖</div>
+            <h3>Trò Chơi Cờ Vua</h3>
+            <p>© 2023 Đấu Trường Vương Giả. Được tạo bởi AI, mang tâm huyết của những người yêu thích cờ vua.</p>
+            <div class="footer-decoration">❖</div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // ===============================================
+        // 1. KHỞI TẠO HIỆU ỨNG PARTICLES (HẠT LẤP LÁNH NỀN)
+        // ===============================================
+        particlesJS('particles-js', {
+            "particles": {
+                "number": { "value": 60, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#d4af37" }, // Màu vàng đồng
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.4, "random": true, "anim": { "enable": true, "speed": 0.5, "opacity_min": 0.1 } },
+                "size": { "value": 2.5, "random": true },
+                "line_linked": { "enable": false },
+                "move": { "enable": true, "speed": 0.8, "direction": "top", "random": true, "straight": false, "out_mode": "out" }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": false }, "onclick": { "enable": false }, "resize": true },
+                "modes": { "grab": { "distance": 140, "line_linked": { "opacity": 0.5 } } }
+            },
+            "retina_detect": true
+        });
+
+        // ===============================================
+        // 2. TẠO BÀN CỜ MINH HỌA VÀ HIỂU NƯỚC ĐI CƠ BẢN
+        // ===============================================
+        const chessDemo = document.getElementById('chessDemo');
+        const pieces = {
+            // Quân đen
+            'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚', 'p': '♟',
+            // Quân trắng
+            'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔', 'P': '♙'
+        };
+        
+        // Mảng 2 chiều biểu diễn bàn cờ (8x8)
+        // Chữ thường: quân Đen, Chữ hoa: quân Trắng
+        let board = [
+            ['r','n','b','q','k','b','n','r'],
+            ['p','p','p','p','p','p','p','p'],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['P','P','P','P','P','P','P','P'],
+            ['R','N','B','Q','K','B','N','R']
+        ];
+
+        let selectedSquare = null;
+
+        // Hàm vẽ bàn cờ
+        function drawBoard() {
+            chessDemo.innerHTML = '';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const square = document.createElement('div');
+                    square.className = `square ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+                    square.dataset.row = r;
+                    square.dataset.col = c;
+                    
+                    const pieceChar = board[r][c];
+                    if (pieceChar) {
+                        square.textContent = pieces[pieceChar];
+                        // Đặt màu cho quân cờ để dễ nhìn
+                        if (pieceChar === pieceChar.toUpperCase()) {
+                            square.style.color = '#fff'; // Quân trắng
+                        } else {
+                            square.style.color = '#111'; // Quân đen
+                        }
+                    }
+
+                    square.addEventListener('click', handleSquareClick);
+                    chessDemo.appendChild(square);
+                }
+            }
+        }
+
+        // Hàm xử lý click vào ô
+        function handleSquareClick(e) {
+            const square = e.currentTarget;
+            const r = parseInt(square.dataset.row);
+            const c = parseInt(square.dataset.col);
+            const pieceChar = board[r][c];
+
+            // Nếu đã có ô được chọn
+            if (selectedSquare) {
+                const [prevR, prevC] = selectedSquare;
+                // Nếu click vào ô trống hoặc quân địch -> thử di chuyển
+                if (pieceChar === '' || isEnemy(pieceChar, board[prevR][prevC])) {
+                    movePiece(prevR, prevC, r, c);
+                }
+                selectedSquare = null;
+                clearHighlights();
+                drawBoard();
+            } else {
+                // Nếu click vào quân cờ của mình
+                if (pieceChar !== '') {
+                    selectedSquare = [r, c];
+                    square.classList.add('selected');
+                    highlightMoves(r, c, pieceChar);
+                }
+            }
+        }
+
+        // Kiểm tra quân địch
+        function isEnemy(piece1, piece2) {
+            if (!piece1 || !piece2) return false;
+            return (piece1 === piece1.toUpperCase()) !== (piece2 === piece2.toUpperCase());
+        }
+
+        // Hàm di chuyển quân cờ
+        function movePiece(fromR, fromC, toR, toC) {
+            board[toR][toC] = board[fromR][fromC];
+            board[fromR][fromC] = '';
+        }
+
+        // Hàm xóa highlight
+        function clearHighlights() {
+            document.querySelectorAll('.square.highlight, .square.selected').forEach(sq => {
+                sq.classList.remove('highlight', 'selected');
+            });
+        }
+
+        // Hàm highlight nước đi (đơn giản hóa cho mục đích minh họa)
+        function highlightMoves(r, c, pieceChar) {
+            const isWhite = pieceChar === pieceChar.toUpperCase();
+            const pieceType = pieceChar.toLowerCase();
+
+            // Logic đơn giản để highlight các nước đi khả thi (không tính kiểm tra chiếu hết)
+            if (pieceType === 'p') { // Tốt
+                const dir = isWhite ? -1 : 1;
+                const startRow = isWhite ? 6 : 1;
+                // Tiến 1 ô
+                if (r + dir >= 0 && r + dir < 8 && board[r + dir][c] === '') {
+                    highlightSquare(r + dir, c);
+                    // Tiến 2 ô từ vị trí ban đầu
+                    if (r === startRow && board[r + 2 * dir][c] === '') {
+                        highlightSquare(r + 2 * dir, c);
+                    }
+                }
+                // Ăn chéo
+                if (r + dir >= 0 && r + dir < 8) {
+                    if (c - 1 >= 0 && isEnemy(board[r + dir][c - 1], pieceChar)) {
+                        highlightSquare(r + dir, c - 1);
+                    }
+                    if (c + 1 < 8 && isEnemy(board[r + dir][c + 1], pieceChar)) {
+                        highlightSquare(r + dir, c + 1);
+                    }
+                }
+            } else if (pieceType === 'n') { // Mã
+                const moves = [
+                    [-2,-1], [-2,1], [-1,-2], [-1,2],
+                    [1,-2], [1,2], [2,-1], [2,1]
+                ];
+                moves.forEach(([dr, dc]) => {
+                    const nr = r + dr, nc = c + dc;
+                    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+                        if (board[nr][nc] === '' || isEnemy(board[nr][nc], pieceChar)) {
+                            highlightSquare(nr, nc);
+                        }
+                    }
+                });
+            } else if (pieceType === 'k') { // Vua
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        if (dr === 0 && dc === 0) continue;
+                        const nr = r + dr, nc = c + dc;
+                        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+                            if (board[nr][nc] === '' || isEnemy(board[nr][nc], pieceChar)) {
+                                highlightSquare(nr, nc);
+                            }
+                        }
+                    }
+                }
+            }
+            // Các quân khác (Xe, Tượng, Hậu) có logic phức tạp hơn (dựa trên đường đi), 
+            // ở đây chỉ làm ví dụ cơ bản, không highlight toàn bộ để giữ code ngắn gọn dễ hiểu.
+        }
+
+        // Hàm đánh dấu ô có thể đi
+        function highlightSquare(r, c) {
+            const sq = chessDemo.children[r * 8 + c];
+            if (sq) sq.classList.add('highlight');
+        }
+
+        // Khởi tạo bàn cờ demo
+        drawBoard();
+
+        // ===============================================
+        // 3. XỬ LÝ MODAL (HỘP THOẠI LUẬT CHI TIẾT)
+        // ===============================================
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Khóa cuộn trang
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto'; // Mở khóa cuộn
+        }
+
+        // Đóng modal khi click bên ngoài
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // ===============================================
+        // 4. HIỆU ỨNG SCROLL REVEAL (HIỆN TỪNG PHẦN KHI CUỘN)
+        // ===============================================
+        const revealElements = document.querySelectorAll('.reveal');
+        const reveal = () => {
+            revealElements.forEach(el => {
+                const windowHeight = window.innerHeight;
+                const elementTop = el.getBoundingClientRect().top;
+                const elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    el.classList.add('visible');
+                }
+            });
+        };
+        window.addEventListener('scroll', reveal);
+        // Kích hoạt ngay lập tức cho các phần tử ở đầu trang
+        reveal();
+    </script>
+</body>
+</html>

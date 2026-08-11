@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON CHESS - Bàn Cờ Tương Lai</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-color: #05050a;
+        --glass-bg: rgba(20, 20, 35, 0.6);
+        --border-color: rgba(0, 255, 150, 0.3);
+        --neon-green: #00ff99;
+        --neon-orange: #ff5500;
+        --text-color: #e0e0e0;
+        --board-light: #2a2a3e;
+        --board-dark: #0f0f1a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Rajdhani', sans-serif;
+        background: var(--bg-color);
+        color: var(--text-color);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        overflow-x: hidden;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: 
+            linear-gradient(rgba(0, 255, 153, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 255, 153, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        z-index: -1;
+        animation: gridMove 20s linear infinite;
+    }
+
+    @keyframes gridMove {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(40px); }
+    }
+
+    h1 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 3rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 5px;
+        background: linear-gradient(to right, var(--neon-green), #00b3ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 20px rgba(0, 255, 153, 0.5);
+        margin-bottom: 20px;
+    }
+
+    .container {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 1200px;
+        width: 100%;
+    }
+
+    .board-wrapper {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        border-radius: 15px;
+        box-shadow: 0 0 30px rgba(0, 255, 153, 0.1);
+    }
+
+    #chess-board {
+        display: grid;
+        grid-template-columns: repeat(8, 70px);
+        grid-template-rows: repeat(8, 70px);
+        border: 2px solid var(--neon-green);
+        box-shadow: 0 0 15px var(--neon-green);
+    }
+
+    .square {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        cursor: pointer;
+        position: relative;
+        transition: background 0.2s;
+    }
+
+    .square.light { background: var(--board-light); }
+    .square.dark { background: var(--board-dark); }
+
+    .square.selected {
+        background: rgba(0, 255, 153, 0.3) !important;
+        box-shadow: inset 0 0 20px var(--neon-green);
+    }
+
+    .square.legal-move::after {
+        content: '';
+        position: absolute;
+        width: 20px; height: 20px;
+        background: rgba(0, 255, 153, 0.5);
+        border-radius: 50%;
+        box-shadow: 0 0 10px var(--neon-green);
+    }
+
+    .square.legal-capture::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        border: 4px solid rgba(255, 85, 0, 0.7);
+        box-shadow: inset 0 0 15px var(--neon-orange);
+    }
+
+    .piece {
+        user-select: none;
+        text-shadow: 0 0 10px currentColor;
+    }
+
+    .control-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 300px;
+    }
+
+    .panel-box {
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .panel-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.1rem;
+        color: var(--neon-green);
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 5px;
+    }
+
+    .status {
+        font-size: 1.5rem;
+        font-weight: 700;
+        text-align: center;
+        padding: 10px;
+        color: var(--neon-green);
+    }
+
+    button {
+        background: transparent;
+        border: 1px solid var(--neon-green);
+        color: var(--neon-green);
+        padding: 10px 15px;
+        font-family: 'Orbitron', sans-serif;
+        cursor: pointer;
+        text-transform: uppercase;
+        border-radius: 5px;
+        transition: all 0.3s;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    button:hover {
+        background: var(--neon-green);
+        color: #000;
+        box-shadow: 0 0 15px var(--neon-green);
+    }
+
+    button.active {
+        background: var(--neon-orange);
+        border-color: var(--neon-orange);
+        color: #000;
+        box-shadow: 0 0 15px var(--neon-orange);
+    }
+
+    select {
+        width: 100%;
+        padding: 10px;
+        background: #111;
+        color: var(--neon-green);
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+
+    .piece-tray {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .tray-piece {
+        font-size: 36px;
+        cursor: pointer;
+        padding: 5px;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        transition: 0.2s;
+    }
+
+    .tray-piece:hover {
+        border-color: var(--neon-green);
+        background: rgba(0, 255, 153, 0.1);
+    }
+    
+    .tray-piece.active-tool {
+        border-color: var(--neon-orange);
+        background: rgba(255, 85, 0, 0.2);
+        box-shadow: 0 0 10px var(--neon-orange);
+    }
+
+    .history-box {
+        max-height: 150px;
+        overflow-y: auto;
+        font-size: 0.9rem;
+        color: #aaa;
+    }
+
+    /* CSS cho Cửa sổ Phong Hậu */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-box {
+        background: var(--glass-bg);
+        border: 1px solid var(--neon-orange);
+        box-shadow: 0 0 30px var(--neon-orange);
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+    }
+
+    .modal-title {
+        font-family: 'Orbitron', sans-serif;
+        color: var(--neon-orange);
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+    }
+
+    .promotion-options {
+        display: flex;
+        gap: 20px;
+    }
+
+    .promo-piece {
+        font-size: 60px;
+        cursor: pointer;
+        padding: 15px;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        transition: all 0.3s;
+        background: #111;
+    }
+
+    .promo-piece:hover {
+        border-color: var(--neon-orange);
+        box-shadow: 0 0 20px var(--neon-orange);
+        transform: translateY(-5px);
+    }
+</style>
+</head>
+<body>
+
+<h1>Neon Chess</h1>
+
+<div class="container">
+    <div class="board-wrapper">
+        <div id="chess-board"></div>
+    </div>
+
+    <div class="control-panel">
+        <div class="panel-box">
+            <div class="panel-title">Trạng Thái</div>
+            <div id="status" class="status">Lượt Trắng</div>
+        </div>
+
+        <div class="panel-box">
+            <div class="panel-title">Chế Độ Chơi</div>
+            <select id="mode-select">
+                <option value="pvp">2 Người Chơi</option>
+                <option value="pvc">Chơi Với Máy (AI)</option>
+            </select>
+            <button id="reset-btn">Giao Diện Chuẩn</button>
+            <button id="edit-btn">Chỉnh Sửa Bàn Cờ</button>
+        </div>
+
+        <div class="panel-box" id="editor-box" style="display: none;">
+            <div class="panel-title">Công Cụ Đặt Quân Cờ</div>
+            <div class="piece-tray" id="piece-tray">
+                <span class="tray-piece" data-piece="wP" style="color: #fff;">♙</span>
+                <span class="tray-piece" data-piece="wR" style="color: #fff;">♖</span>
+                <span class="tray-piece" data-piece="wN" style="color: #fff;">♘</span>
+                <span class="tray-piece" data-piece="wB" style="color: #fff;">♗</span>
+                <span class="tray-piece" data-piece="wQ" style="color: #fff;">♕</span>
+                <span class="tray-piece" data-piece="wK" style="color: #fff;">♔</span>
+                <span class="tray-piece" data-piece="bP" style="color: #00ff99;">♟</span>
+                <span class="tray-piece" data-piece="bR" style="color: #00ff99;">♜</span>
+                <span class="tray-piece" data-piece="bN" style="color: #00ff99;">♞</span>
+                <span class="tray-piece" data-piece="bB" style="color: #00ff99;">♝</span>
+                <span class="tray-piece" data-piece="bQ" style="color: #00ff99;">♛</span>
+                <span class="tray-piece" data-piece="bK" style="color: #00ff99;">♚</span>
+                <span class="tray-piece" data-piece="erase" style="color: #ff5500;">❌</span>
+            </div>
+            <p style="font-size: 0.8rem; margin-top: 10px; text-align: center;">Chọn quân cờ và click vào bàn cờ để đặt. Click lại vào "Chỉnh Sửa" để chơi.</p>
+        </div>
+
+        <div class="panel-box">
+            <div class="panel-title">Lịch Sử Nước Đi</div>
+            <div id="history" class="history-box"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Cửa sổ Pop-up chọn quân Phong Hậu -->
+<div class="modal-overlay" id="promo-modal">
+    <div class="modal-box">
+        <div class="modal-title">Chọn Quân Biến Hình</div>
+        <div class="promotion-options" id="promo-options"></div>
+    </div>
+</div>
+
+<script>
+const PIECES = {
+    'wP': '♙', 'wR': '♖', 'wN': '♘', 'wB': '♗', 'wQ': '♕', 'wK': '♔',
+    'bP': '♟', 'bR': '♜', 'bN': '♞', 'bB': '♝', 'bQ': '♛', 'bK': '♚'
+};
+const PIECES_VALUES = { 'P': 10, 'N': 30, 'B': 30, 'R': 50, 'Q': 90, 'K': 900 };
+
+let board = [];
+let selectedSquare = null;
+let legalMoves = [];
+let currentPlayer = 'w';
+let gameMode = 'pvp';
+let isEditMode = false;
+let selectedTool = null;
+let enPassantTarget = null;
+let castlingRights = { w: {k: true, q: true}, b: {k: true, q: true} };
+let moveHistory = [];
+let pendingPromotion = null; // Lưu trữ nước đi đang chờ phong hậu
+
+function initBoard() {
+    board = Array(8).fill(null).map(() => Array(8).fill(null));
+    board[0] = ['bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR'];
+    for(let i=0; i<8; i++) board[1][i] = 'bP';
+    for(let i=0; i<8; i++) board[6][i] = 'wP';
+    board[7] = ['wR', 'wN', 'wB', 'wQ', 'wK', 'wB', 'wN', 'wR'];
+    
+    currentPlayer = 'w';
+    selectedSquare = null;
+    legalMoves = [];
+    enPassantTarget = null;
+    moveHistory = [];
+    pendingPromotion = null;
+    renderBoard();
+    updateStatus();
+}
+
+function renderBoard() {
+    const boardEl = document.getElementById('chess-board');
+    boardEl.innerHTML = '';
+    
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            const sq = document.createElement('div');
+            sq.classList.add('square', (r + c) % 2 === 0 ? 'light' : 'dark');
+            sq.dataset.r = r;
+            sq.dataset.c = c;
+
+            if (board[r][c]) {
+                const piece = document.createElement('span');
+                piece.classList.add('piece');
+                piece.innerText = PIECES[board[r][c]];
+                piece.style.color = board[r][c][0] === 'w' ? '#ffffff' : '#00ff99';
+                sq.appendChild(piece);
+            }
+
+            if (selectedSquare && selectedSquare.r === r && selectedSquare.c === c) sq.classList.add('selected');
+            const move = legalMoves.find(m => m.r === r && m.c === c);
+            if (move) {
+                if (board[r][c] || move.isEnPassant) sq.classList.add('legal-capture');
+                else sq.classList.add('legal-move');
+            }
+
+            sq.addEventListener('click', handleSquareClick);
+            boardEl.appendChild(sq);
+        }
+    }
+}
+
+function handleSquareClick(e) {
+    if (pendingPromotion) return; // Chặn click khi đang chờ phong hậu
+
+    const r = parseInt(e.currentTarget.dataset.r);
+    const c = parseInt(e.currentTarget.dataset.c);
+
+    if (isEditMode) {
+        handleEditMode(r, c);
+        return;
+    }
+
+    const piece = board[r][c];
+
+    if (selectedSquare) {
+        const move = legalMoves.find(m => m.r === r && m.c === c);
+        if (move) {
+            // Kiểm tra có phải phong hậu không
+            const movingPiece = board[selectedSquare.r][selectedSquare.c];
+            if (movingPiece[1] === 'P' && (r === 0 || r === 7)) {
+                pendingPromotion = { fr: selectedSquare.r, fc: selectedSquare.c, tr: r, tc: c, moveData: move };
+                showPromotionModal(movingPiece[0]);
+                return;
+            }
+            makeMove(selectedSquare.r, selectedSquare.c, r, c, move);
+            return;
+        }
+    }
+
+    if (piece && piece[0] === currentPlayer) {
+        selectedSquare = { r, c };
+        legalMoves = getLegalMoves(r, c);
+        renderBoard();
+    } else {
+        selectedSquare = null;
+        legalMoves = [];
+        renderBoard();
+    }
+}
+
+function handleEditMode(r, c) {
+    if (selectedTool === 'erase') board[r][c] = null;
+    else if (selectedTool) board[r][c] = selectedTool;
+    renderBoard();
+}
+
+document.getElementById('piece-tray').addEventListener('click', (e) => {
+    if (e.target.classList.contains('tray-piece')) {
+        document.querySelectorAll('.tray-piece').forEach(p => p.classList.remove('active-tool'));
+        e.target.classList.add('active-tool');
+        selectedTool = e.target.dataset.piece;
+    }
+});
+
+// --- LOGIC PHONG HẬU ---
+function showPromotionModal(color) {
+    const modal = document.getElementById('promo-modal');
+    const options = document.getElementById('promo-options');
+    options.innerHTML = '';
+    
+    const types = ['Q', 'R', 'B', 'N'];
+    types.forEach(type => {
+        const p = document.createElement('div');
+        p.classList.add('promo-piece');
+        p.innerText = PIECES[color + type];
+        p.style.color = color === 'w' ? '#fff' : '#00ff99';
+        p.onclick = () => completePromotion(type);
+        options.appendChild(p);
+    });
+    
+    modal.classList.add('active');
+}
+
+function completePromotion(pieceType) {
+    if (!pendingPromotion) return;
+    document.getElementById('promo-modal').classList.remove('active');
+    
+    // Thực hiện nước đi trước
+    makeMove(pendingPromotion.fr, pendingPromotion.fc, pendingPromotion.tr, pendingPromotion.tc, pendingPromotion.moveData, pieceType);
+    pendingPromotion = null;
+}
+
+// --- LUẬT CỜ VUA ---
+function getLegalMoves(r, c) {
+    let moves = [];
+    const piece = board[r][c];
+    if (!piece) return moves;
+    const type = piece[1];
+    const color = piece[0];
+
+    if (type === 'P') {
+        const dir = color === 'w' ? -1 : 1;
+        const startRow = color === 'w' ? 6 : 1;
+        if (isInBounds(r + dir, c) && !board[r + dir][c]) {
+            moves.push({ r: r + dir, c: c });
+            if (r === startRow && !board[r + dir * 2][c]) moves.push({ r: r + dir * 2, c: c, isDoubleStep: true });
+        }
+        for (let dc of [-1, 1]) {
+            if (isInBounds(r + dir, c + dc) && board[r + dir][c + dc] && board[r + dir][c + dc][0] !== color) {
+                moves.push({ r: r + dir, c: c + dc });
+            }
+            if (enPassantTarget && enPassantTarget.r === r + dir && enPassantTarget.c === c + dc) {
+                moves.push({ r: r + dir, c: c + dc, isEnPassant: true });
+            }
+        }
+    }
+
+    if (type === 'N') {
+        const offsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (let [dr, dc] of offsets) {
+            const nr = r + dr, nc = c + dc;
+            if (isInBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] !== color)) moves.push({ r: nr, c: nc });
+        }
+    }
+
+    if (type === 'B' || type === 'R' || type === 'Q') {
+        const dirs = [];
+        if (type !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        if (type !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        for (let [dr, dc] of dirs) {
+            let nr = r + dr, nc = c + dc;
+            while (isInBounds(nr, nc)) {
+                if (!board[nr][nc]) moves.push({ r: nr, c: nc });
+                else { if (board[nr][nc][0] !== color) moves.push({ r: nr, c: nc }); break; }
+                nr += dr; nc += dc;
+            }
+        }
+    }
+
+    if (type === 'K') {
+        for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (isInBounds(nr, nc) && (!board[nr][nc] || board[nr][nc][0] !== color)) moves.push({ r: nr, c: nc });
+            }
+        }
+        if (castlingRights[color].k && board[r][5] === null && board[r][6] === null && board[r][7] && board[r][7][1] === 'R') moves.push({ r: r, c: 6, isCastle: 'k' });
+        if (castlingRights[color].q && board[r][1] === null && board[r][2] === null && board[r][3] === null && board[r][0] && board[r][0][1] === 'R') moves.push({ r: r, c: 2, isCastle: 'q' });
+    }
+    return moves.filter(move => !leavesKingInCheck(r, c, move, color));
+}
+
+function leavesKingInCheck(r, c, move, color) {
+    const tempBoard = JSON.parse(JSON.stringify(board));
+    tempBoard[move.r][move.c] = tempBoard[r][c];
+    tempBoard[r][c] = null;
+    if (move.isEnPassant) tempBoard[r][move.c] = null; 
+    return isKingInCheck(color, tempBoard);
+}
+
+function isKingInCheck(color, brd) {
+    let kingPos = null;
+    for(let r=0; r<8; r++) for(let c=0; c<8; c++) if(brd[r][c] === color + 'K') kingPos = {r, c};
+    if(!kingPos) return false;
+    for(let r=0; r<8; r++) for(let c=0; c<8; c++) if(brd[r][c] && brd[r][c][0] !== color){ let moves = getRawMoves(r, c, brd); if(moves.some(m => m.r === kingPos.r && m.c === kingPos.c)) return true; }
+    return false;
+}
+
+function getRawMoves(r, c, brd) {
+    let moves = [];
+    const piece = brd[r][c]; if(!piece) return moves;
+    const type = piece[1], color = piece[0];
+    if (type === 'P') {
+        const dir = color === 'w' ? -1 : 1;
+        for (let dc of [-1, 1]) if (isInBounds(r + dir, c + dc) && brd[r + dir][c + dc] && brd[r + dir][c + dc][0] !== color) moves.push({ r: r + dir, c: c + dc });
+    }
+    if (type === 'N') {
+        const offsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (let [dr, dc] of offsets) { const nr = r + dr, nc = c + dc; if (isInBounds(nr, nc) && (!brd[nr][nc] || brd[nr][nc][0] !== color)) moves.push({ r: nr, c: nc }); }
+    }
+    if (type === 'B' || type === 'R' || type === 'Q') {
+        const dirs = [];
+        if (type !== 'B') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        if (type !== 'R') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        for (let [dr, dc] of dirs) { let nr = r + dr, nc = c + dc; while (isInBounds(nr, nc)) { if (!brd[nr][nc]) moves.push({ r: nr, c: nc }); else { if (brd[nr][nc][0] !== color) moves.push({ r: nr, c: nc }); break; } nr += dr; nc += dc; } }
+    }
+    if (type === 'K') {
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (dr === 0 && dc === 0) continue; const nr = r + dr, nc = c + dc; if (isInBounds(nr, nc) && (!brd[nr][nc] || brd[nr][nc][0] !== color)) moves.push({ r: nr, c: nc }); }
+    }
+    return moves;
+}
+
+function isInBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+// --- THỰC THI NƯỚC ĐI ---
+function makeMove(fr, fc, tr, tc, moveData, promotionType = null) {
+    const piece = board[fr][fc];
+    board[tr][tc] = piece;
+    board[fr][fc] = null;
+
+    if (moveData.isEnPassant) board[fr][tc] = null; 
+    if (moveData.isCastle === 'k') { board[tr][5] = board[tr][7]; board[tr][7] = null; }
+    if (moveData.isCastle === 'q') { board[tr][3] = board[tr][0]; board[tr][0] = null; }
+
+    if (piece[1] === 'P' && Math.abs(tr - fr) === 2) enPassantTarget = { r: (tr + fr) / 2, c: tc };
+    else enPassantTarget = null;
+
+    if (piece[1] === 'K') castlingRights[piece[0]] = {k: false, q: false};
+    if (piece[1] === 'R') { if(fc === 0) castlingRights[piece[0]].q = false; if(fc === 7) castlingRights[piece[0]].k = false; }
+
+    // Xử lý Phong hậu (nếu có chọn)
+    if (piece[1] === 'P' && (tr === 0 || tr === 7)) {
+        board[tr][tc] = piece[0] + (promotionType || 'Q');
+    }
+
+    moveHistory.push(`${piece[0] === 'w' ? 'Trắng' : 'Đen'}: ${'abcdefgh'[fc]}${8-fr} -> ${'abcdefgh'[tc]}${8-tr}${promotionType ? '=' + promotionType : ''}`);
+    document.getElementById('history').innerHTML = moveHistory.join('<br>');
+
+    selectedSquare = null;
+    legalMoves = [];
+    currentPlayer = currentPlayer === 'w' ? 'b' : 'w';
+    renderBoard();
+    updateStatus();
+
+    if (gameMode === 'pvc' && currentPlayer === 'b' && !isGameOver()) setTimeout(aiMove, 500);
+}
+
+function updateStatus() {
+    const statusEl = document.getElementById('status');
+    if (isGameOver()) { statusEl.innerText = `${currentPlayer === 'w' ? 'Trắng' : 'Đen'} Thua!`; statusEl.style.color = 'var(--neon-orange)'; return; }
+    statusEl.innerText = `${currentPlayer === 'w' ? 'Lượt Trắng' : 'Lượt Đen'}`;
+    statusEl.style.color = 'var(--neon-green)';
+}
+
+function isGameOver() {
+    let hasMove = false;
+    for(let r=0; r<8; r++) for(let c=0; c<8; c++) if(board[r][c] && board[r][c][0] === currentPlayer) if(getLegalMoves(r,c).length > 0){ hasMove = true; break; }
+    return !hasMove; 
+}
+
+function aiMove() {
+    let allMoves = [];
+    for(let r=0; r<8; r++) for(let c=0; c<8; c++) if(board[r][c] && board[r][c][0] === 'b'){ let moves = getLegalMoves(r, c); moves.forEach(m => allMoves.push({fr: r, fc: c, move: m})); }
+    if(allMoves.length === 0) return;
+
+    let bestMove = null, bestScore = -1;
+    allMoves.forEach(mv => {
+        let score = 0;
+        if(board[mv.move.r][mv.move.c]) score = PIECES_VALUES[board[mv.move.r][mv.move.c][1]];
+        if(mv.move.isEnPassant) score = 10;
+        score += Math.random() * 5; 
+        if(score > bestScore){ bestScore = score; bestMove = mv; }
+    });
+
+    // Máy tự động phong Hậu nếu tốt đi đến cuối
+    let promoType = null;
+    if(board[bestMove.fr][bestMove.fc][1] === 'P' && (bestMove.move.r === 0 || bestMove.move.r === 7)) {
+        promoType = 'Q';
+    }
+    makeMove(bestMove.fr, bestMove.fc, bestMove.move.r, bestMove.move.c, bestMove.move, promoType);
+}
+
+document.getElementById('mode-select').addEventListener('change', (e) => { gameMode = e.target.value; initBoard(); });
+document.getElementById('reset-btn').addEventListener('click', () => { isEditMode = false; document.getElementById('editor-box').style.display = 'none'; document.getElementById('edit-btn').classList.remove('active'); initBoard(); });
+document.getElementById('edit-btn').addEventListener('click', () => { isEditMode = !isEditMode; document.getElementById('editor-box').style.display = isEditMode ? 'block' : 'none'; document.getElementById('edit-btn').classList.toggle('active', isEditMode); if(isEditMode) { selectedSquare = null; legalMoves = []; renderBoard(); } });
+
+initBoard();
+</script>
+</body>
+</html>
